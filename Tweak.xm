@@ -92,6 +92,36 @@ void takeScreenshotAndSave() {
     UIImageWriteToSavedPhotosAlbum(image, nil, nil, nil);
 }
 
+// Haptic feedback
+static NSInteger hapticSupportLevel(void) {
+    static NSInteger level = 0;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        UIDevice *device = [UIDevice currentDevice];
+        if ([device respondsToSelector:@selector(_feedbackSupportLevel)]) {
+            level = [device _feedbackSupportLevel];
+        }
+    });
+    return level;
+}
+// Haptic feedback
+static void triggerHaptic(void) {
+    NSInteger level = hapticSupportLevel();
+    if (level >= 2) {
+        // iPhone 7 or later
+        UIImpactFeedbackGenerator *generator =
+            [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleHeavy];
+        [generator prepare];
+        [generator impactOccurred];
+    } else if (level == 1) {
+        // iPhone 6s
+        AudioServicesPlaySystemSound(1520);
+    } else {
+        // No with Taptic Engine
+        AudioServicesPlaySystemSound(kSystemSoundID_Vibrate);
+    }
+}
+
 static BOOL isPassCodeLocked() {
     return passcode ? NO : [[NSClassFromString(@"SBLockStateAggregator") sharedInstance] lockState] & 0x02;
 }
@@ -166,8 +196,8 @@ static inline GestureZone getZoneByRatio(CGFloat touchX, CGFloat screenWidth) {
     return GestureZoneRight;
 }
 
-inline int handleSwipeUpGesture(CGFloat startPointX, int leftAction, int centerAction, int rightAction, CGPoint velocity = CGPointMake(1, -6)) {
-    if (!isValidUpwardSwipe(velocity, 67.5f)) {
+static inline int handleSwipeUpGestureInternal(CGFloat startPointX, int leftAction, int centerAction, int rightAction, CGPoint velocity) {
+    if (!isValidUpwardSwipe(velocity, 35.f)) {
         return 0;
     }
 
@@ -205,6 +235,14 @@ inline int handleSwipeUpGesture(CGFloat startPointX, int leftAction, int centerA
         default:
             return 0;
     }
+}
+
+inline int handleSwipeUpGesture(CGFloat startPointX, int leftAction, int centerAction, int rightAction, CGPoint velocity = CGPointMake(1, -6)) {
+    int result = handleSwipeUpGestureInternal(startPointX, leftAction, centerAction, rightAction, velocity);
+    if (result == 1) {
+        triggerHaptic();
+    }
+    return result;
 }
 
 // handle coversheet gesture

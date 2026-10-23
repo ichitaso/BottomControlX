@@ -1,6 +1,12 @@
 #import <UIKit/UIKit.h>
 #import <objc/message.h>
 #import <math.h>
+#import <dlfcn.h>
+#import <AudioToolbox/AudioToolbox.h>
+
+@interface UIDevice (HapticPrivate)
+- (NSInteger)_feedbackSupportLevel;
+@end
 
 @interface UIApplication (SpringBoard)
 - (UIInterfaceOrientation)activeInterfaceOrientation;

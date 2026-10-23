@@ -18,6 +18,23 @@ static void easy_spawn(const char * args[]) {
     waitpid(pid, &status, WEXITED);
 }
 
+// SpringBoard / In Apps
+static NSArray *GestureValues(void) {
+    return @[@1, @2, @3, @9, @5, @6, @10];
+}
+static NSArray *GestureTitles(void) {
+    return @[@"Home Gesture", @"ControlCenter", @"Lock Device", @"Cover Sheet",
+             @"Take Screenshot", @"SecretShot", @"No Action"];
+}
+// LockScreen
+static NSArray *LockGestureValues(void) {
+    return @[@1, @2, @3, @5, @6];
+}
+static NSArray *LockGestureTitles(void) {
+    return @[@"Home Gesture", @"ControlCenter", @"Lock Device",
+             @"Take Screenshot", @"SecretShot"];
+}
+
 @interface UIImage (SettingsKit)
 + (UIImage *)imageNamed:(NSString *)named inBundle:(NSBundle *)bundle;
 @end
@@ -147,7 +164,7 @@ static void easy_spawn(const char * args[]) {
                                                 edit:Nil];
         [spec setProperty:@"leftValue" forKey:@"key"];
         [spec setProperty:@0.25 forKey:@"default"];
-        [spec setValues:@[@0.0, @0.5, @0.1, @0.15, @0.2, @0.25, @0.3]
+        [spec setValues:@[@0.0, @0.05, @0.1, @0.15, @0.2, @0.25, @0.3]
                  titles:@[@"0\%", @"5\%", @"10\%", @"15\%", @"20\%", @"25\%", @"30\%"]];
         [specifiers addObject:spec];
                 
@@ -399,8 +416,7 @@ static void easy_spawn(const char * args[]) {
                                                 edit:Nil];
         [spec setProperty:@"SBBottomLeftGesture" forKey:@"key"];
         [spec setProperty:@1 forKey:@"default"];
-        [spec setValues:@[@1, @2, @3, @9, @5, @6, @10]
-                 titles:@[@"Home Gesture", @"ControlCenter", @"Lock Device", @"Cover Sheet", @"Take Screenshot", @"SecretShot", @"No Action"]];
+        [spec setValues:GestureValues() titles:GestureTitles()];
         [specifiers addObject:spec];
         
         spec = [PSSpecifier preferenceSpecifierNamed:@"Bottom Center"
@@ -412,8 +428,7 @@ static void easy_spawn(const char * args[]) {
                                                 edit:Nil];
         [spec setProperty:@"SBBottomCenterGesture" forKey:@"key"];
         [spec setProperty:@1 forKey:@"default"];
-        [spec setValues:@[@1, @2, @3, @9, @5, @6, @10]
-                 titles:@[@"Home Gesture", @"ControlCenter", @"Lock Device", @"Cover Sheet", @"Take Screenshot", @"SecretShot", @"No Action"]];
+        [spec setValues:GestureValues() titles:GestureTitles()];
         [specifiers addObject:spec];
         
         spec = [PSSpecifier preferenceSpecifierNamed:@"Bottom Right"
@@ -425,8 +440,7 @@ static void easy_spawn(const char * args[]) {
                                                 edit:Nil];
         [spec setProperty:@"SBBottomRightGesture" forKey:@"key"];
         [spec setProperty:@1 forKey:@"default"];
-        [spec setValues:@[@1, @2, @3, @9, @5, @6, @10]
-                 titles:@[@"Home Gesture", @"ControlCenter", @"Lock Device", @"Cover Sheet", @"Take Screenshot", @"SecretShot", @"No Action"]];
+        [spec setValues:GestureValues() titles:GestureTitles()];
         [specifiers addObject:spec];
         
         _specifiers = [specifiers copy];
@@ -452,8 +466,7 @@ static void easy_spawn(const char * args[]) {
                                                 edit:Nil];
         [spec setProperty:@"LBottomLeftGesture" forKey:@"key"];
         [spec setProperty:@1 forKey:@"default"];
-        [spec setValues:@[@1, @2, @3, @5, @6]
-                 titles:@[@"Home Gesture", @"ControlCenter", @"Lock Device", @"Take Screenshot", @"SecretShot"]];
+        [spec setValues:LockGestureValues() titles:LockGestureTitles()];
         [specifiers addObject:spec];
         
         spec = [PSSpecifier preferenceSpecifierNamed:@"Bottom Center"
@@ -465,8 +478,7 @@ static void easy_spawn(const char * args[]) {
                                                 edit:Nil];
         [spec setProperty:@"LBottomCenterGesture" forKey:@"key"];
         [spec setProperty:@1 forKey:@"default"];
-        [spec setValues:@[@1, @2, @3, @5, @6]
-                 titles:@[@"Home Gesture", @"ControlCenter", @"Lock Device", @"Take Screenshot", @"SecretShot"]];
+        [spec setValues:LockGestureValues() titles:LockGestureTitles()];
         [specifiers addObject:spec];
         
         spec = [PSSpecifier preferenceSpecifierNamed:@"Bottom Right"
@@ -478,8 +490,7 @@ static void easy_spawn(const char * args[]) {
                                                 edit:Nil];
         [spec setProperty:@"LBottomRightGesture" forKey:@"key"];
         [spec setProperty:@1 forKey:@"default"];
-        [spec setValues:@[@1, @2, @3, @5, @6]
-                 titles:@[@"Home Gesture", @"ControlCenter", @"Lock Device", @"Take Screenshot", @"SecretShot"]];
+        [spec setValues:LockGestureValues() titles:LockGestureTitles()];
         [specifiers addObject:spec];
         
         spec = [PSSpecifier emptyGroupSpecifier];
@@ -522,8 +533,7 @@ static void easy_spawn(const char * args[]) {
                                                 edit:Nil];
         [spec setProperty:@"AppBottomLeftGesture" forKey:@"key"];
         [spec setProperty:@1 forKey:@"default"];
-        [spec setValues:@[@1, @2, @3, @9, @5, @6, @10]
-                 titles:@[@"Home Gesture", @"ControlCenter", @"Lock Device", @"Cover Sheet", @"Take Screenshot", @"SecretShot", @"No Action"]];
+        [spec setValues:GestureValues() titles:GestureTitles()];
         [specifiers addObject:spec];
         
         spec = [PSSpecifier preferenceSpecifierNamed:@"Bottom Center"
@@ -535,8 +545,7 @@ static void easy_spawn(const char * args[]) {
                                                 edit:Nil];
         [spec setProperty:@"AppBottomCenterGesture" forKey:@"key"];
         [spec setProperty:@1 forKey:@"default"];
-        [spec setValues:@[@1, @2, @3, @9, @5, @6, @10]
-                 titles:@[@"Home Gesture", @"ControlCenter", @"Lock Device", @"Cover Sheet", @"Take Screenshot", @"SecretShot", @"No Action"]];
+        [spec setValues:GestureValues() titles:GestureTitles()];
         [specifiers addObject:spec];
         
         spec = [PSSpecifier preferenceSpecifierNamed:@"Bottom Right"
@@ -548,8 +557,7 @@ static void easy_spawn(const char * args[]) {
                                                 edit:Nil];
         [spec setProperty:@"AppBottomRightGesture" forKey:@"key"];
         [spec setProperty:@1 forKey:@"default"];
-        [spec setValues:@[@1, @2, @3, @9, @5, @6, @10]
-                 titles:@[@"Home Gesture", @"ControlCenter", @"Lock Device", @"Cover Sheet", @"Take Screenshot", @"SecretShot", @"No Action"]];
+        [spec setValues:GestureValues() titles:GestureTitles()];
         [specifiers addObject:spec];
         
         _specifiers = [specifiers copy];
