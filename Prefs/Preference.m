@@ -166,6 +166,7 @@ static NSArray *LockGestureTitles(void) {
         [spec setProperty:@0.25 forKey:@"default"];
         [spec setValues:@[@0.0, @0.05, @0.1, @0.15, @0.2, @0.25, @0.3]
                  titles:@[@"0\%", @"5\%", @"10\%", @"15\%", @"20\%", @"25\%", @"30\%"]];
+        [spec setProperty:@"Increase the percentage to make the Left area wider, decrease it to make it narrower." forKey:@"staticTextMessage"];
         [specifiers addObject:spec];
                 
         spec = [PSSpecifier preferenceSpecifierNamed:@"Right Gesture Area"
@@ -179,6 +180,41 @@ static NSArray *LockGestureTitles(void) {
         [spec setProperty:@0.75 forKey:@"default"];
         [spec setValues:@[@0.7, @0.75, @0.8, @0.85, @0.9, @0.95, @1.10]
                  titles:@[@"70\%", @"75\%", @"80\%", @"85\%", @"90\%", @"95\%", @"100\%"]];
+        [spec setProperty:@"Decrease the percentage to make the Right area wider, increase it to make it narrower." forKey:@"staticTextMessage"];
+        [specifiers addObject:spec];
+        
+        spec = [PSSpecifier groupSpecifierWithName:@"Feedback"];
+        [spec setProperty:@"Choose the haptic feedback strength used when a gesture action is triggered. Devices without a Taptic Engine can only turn it on or off." forKey:@"footerText"];
+        [specifiers addObject:spec];
+        
+        spec = [PSSpecifier preferenceSpecifierNamed:@"Haptic Feedback"
+                                              target:self
+                                                 set:@selector(setHapticEnabled:specifier:)
+                                                 get:@selector(readPreferenceValue:)
+                                              detail:Nil
+                                                cell:PSSwitchCell
+                                                edit:Nil];
+        [spec setProperty:@"hapticEnabled" forKey:@"key"];
+        [spec setProperty:@YES forKey:@"default"];
+        [spec setProperty:NSClassFromString(@"BCXSwitchTableCell") forKey:@"cellClass"];
+        [spec setProperty:@"No respring is required" forKey:@"cellSubtitleText"];
+        [specifiers addObject:spec];
+        
+        spec = [PSSpecifier preferenceSpecifierNamed:@"Haptic Strength"
+                                              target:self
+                                                 set:@selector(setPreferenceValue:specifier:)
+                                                 get:@selector(readPreferenceValue:)
+                                              detail:Nil
+                                                cell:PSSegmentCell
+                                                edit:Nil];
+        [spec setProperty:@"hapticStrength" forKey:@"key"];
+        [spec setProperty:@4 forKey:@"default"];
+        [spec setProperty:@"hapticStrength" forKey:@"id"];
+        [spec setValues:@[@0, @1, @2, @3, @4]
+                 titles:@[@"Extra Light", @"Soft", @"Light", @"Medium", @"Strong"]];
+        NSNumber *hapticFlag = [NSDictionary dictionaryWithContentsOfFile:PREF_PATH][@"hapticEnabled"];
+        BOOL hapticOn = hapticFlag ? [hapticFlag boolValue] : YES;
+        [spec setProperty:@(hapticOn) forKey:@"enabled"];
         [specifiers addObject:spec];
         
         spec = [PSSpecifier emptyGroupSpecifier];
@@ -309,6 +345,14 @@ static NSArray *LockGestureTitles(void) {
     [prefs writeToFile:PREF_PATH atomically:YES];
     CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(), CFSTR(Notify_Preferences), NULL, NULL, YES);
 }
+- (void)setHapticEnabled:(id)value specifier:(PSSpecifier *)specifier {
+    [self setPreferenceValue:value specifier:specifier];
+    PSSpecifier *strength = [self specifierForID:@"hapticStrength"];
+    if (strength) {
+        [strength setProperty:value forKey:@"enabled"];
+        [self reloadSpecifier:strength animated:YES];
+    }
+}
 - (id)readPreferenceValue:(PSSpecifier*)specifier {
     NSDictionary *prefs = [[NSDictionary alloc] initWithContentsOfFile:PREF_PATH];
     return prefs[specifier.properties[@"key"]]?:[[specifier properties] objectForKey:@"default"];
@@ -318,6 +362,8 @@ static NSArray *LockGestureTitles(void) {
     [dict removeObjectForKey:@"leftValue"];
     [dict removeObjectForKey:@"rightValue"];
     [dict removeObjectForKey:@"velocityValue"];
+    [dict removeObjectForKey:@"hapticEnabled"];
+    [dict removeObjectForKey:@"hapticStrength"];
     [dict writeToFile:PREF_PATH atomically:YES];
     [self reloadSpecifiers];
     CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(), CFSTR(Notify_Preferences), NULL, NULL, YES);

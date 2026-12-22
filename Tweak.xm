@@ -25,6 +25,8 @@ static int AppBottomRightGesture;
 
 static CGFloat leftValue;
 static CGFloat rightValue;
+static BOOL hapticEnabled = YES;
+static int hapticStrength = 4;
 static float velocityValue;
 static BOOL lowerSensibility;
 static BOOL useLandscape;
@@ -49,6 +51,8 @@ static void settingsChanged(CFNotificationCenterRef center, void *observer, CFSt
     
     leftValue = (CGFloat)[dict[@"leftValue"] ? : @0.25 doubleValue];
     rightValue = (CGFloat)[dict[@"rightValue"] ? : @0.75 doubleValue];
+    hapticEnabled = (BOOL)[dict[@"hapticEnabled"] ? : @YES boolValue];
+    hapticStrength = (int)[dict[@"hapticStrength"] ? : @4 intValue];
     velocityValue = (float)[dict[@"velocityValue"] ? : @150 floatValue];
     
     lowerSensibility = (BOOL)[dict[@"lowerSensibility"] ? : @NO boolValue];
@@ -106,13 +110,29 @@ static NSInteger hapticSupportLevel(void) {
 }
 // Haptic feedback
 static void triggerHaptic(void) {
+    if (!hapticEnabled) return;
     NSInteger level = hapticSupportLevel();
     if (level >= 2) {
         // iPhone 7 or later
-        UIImpactFeedbackGenerator *generator =
-            [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleHeavy];
-        [generator prepare];
-        [generator impactOccurred];
+        if (hapticStrength == 0) {
+            // Extra Light: system selection tick
+            UISelectionFeedbackGenerator *generator = [UISelectionFeedbackGenerator new];
+            [generator prepare];
+            [generator selectionChanged];
+        } else {
+            UIImpactFeedbackStyle style;
+            switch (hapticStrength) {
+                case 1:  style = UIImpactFeedbackStyleSoft;   break;
+                case 2:  style = UIImpactFeedbackStyleLight;  break;
+                case 3:  style = UIImpactFeedbackStyleMedium; break;
+                case 4:
+                default: style = UIImpactFeedbackStyleHeavy;  break;
+            }
+            UIImpactFeedbackGenerator *generator =
+                [[UIImpactFeedbackGenerator alloc] initWithStyle:style];
+            [generator prepare];
+            [generator impactOccurred];
+        }
     } else if (level == 1) {
         // iPhone 6s
         AudioServicesPlaySystemSound(1520);
