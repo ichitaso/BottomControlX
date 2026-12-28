@@ -61,8 +61,13 @@ static void settingsChanged(CFNotificationCenterRef center, void *observer, CFSt
     passcode = (BOOL)[dict[@"passcode"] ? : @NO boolValue];
 }
 
-static inline NSString *topApplicationIdentifier() {
-    return [[(SpringBoard *)[UIApplication sharedApplication] _accessibilityFrontMostApplication] bundleIdentifier];
+static inline BOOL isAppInForeground() {
+    SpringBoard *sb = (SpringBoard *)[UIApplication sharedApplication];
+    if ([sb respondsToSelector:@selector(_accessibilityFrontMostApplication)]) {
+        return [sb _accessibilityFrontMostApplication] != nil;
+    }
+    // iOS 27: nil on the Home Screen, non-nil when an app is frontmost
+    return [sb _accessibilityFrontmostItemContainer] != nil;
 }
 
 static id gControl = nil;
@@ -78,6 +83,25 @@ static id gControl = nil;
         return gControl;
     }
     return %orig;
+}
+// iOS 27
+- (id)initWithWindowScene:(id)scene controlCenterCoordinator:(id)coordinator applicationController:(id)controller {
+    if (!gControl) {
+        gControl = %orig;
+        return gControl;
+    }
+    return %orig;
+}
+%end
+
+// iOS 27 removed +[SBLockStateAggregator sharedInstance], so keep the instance SpringBoard creates
+static SBLockStateAggregator *gLockState = nil;
+
+%hook SBLockStateAggregator
+// Runs on every lock state change, so the first unlock at the latest captures it
+- (void)_updateLockState {
+    gLockState = self;
+    %orig;
 }
 %end
 
@@ -143,7 +167,11 @@ static void triggerHaptic(void) {
 }
 
 static BOOL isPassCodeLocked() {
-    return passcode ? NO : [[NSClassFromString(@"SBLockStateAggregator") sharedInstance] lockState] & 0x02;
+    if (passcode) return NO;
+
+    Class cls = %c(SBLockStateAggregator);
+    SBLockStateAggregator *aggregator = [cls respondsToSelector:@selector(sharedInstance)] ? [cls sharedInstance] : gLockState;
+    return ([aggregator lockState] & 0x02) != 0;
 }
 
 typedef NS_ENUM(NSInteger, GestureZone) {
@@ -240,9 +268,14 @@ static inline int handleSwipeUpGestureInternal(CGFloat startPointX, int leftActi
         case Lock:
             [(SpringBoard *)[UIApplication sharedApplication] _simulateLockButtonPress];
             return 1;
-        case CS:
-            [[%c(SBCoverSheetPresentationManager) sharedInstance] setCoverSheetPresented:YES animated:YES withCompletion:nil];
+        case CS: {
+            Class cls = %c(SBCoverSheetPresentationManager);
+            SBCoverSheetPresentationManager *manager = [cls respondsToSelector:@selector(sharedInstanceForMainDisplay)]
+                ? [cls sharedInstanceForMainDisplay]
+                : [cls sharedInstance];
+            [manager setCoverSheetPresented:YES animated:YES withCompletion:nil];
             return 1;
+        }
         case ScreenShot:
             [(SpringBoard *)[UIApplication sharedApplication] takeScreenshot];
             return 1;
@@ -331,7 +364,7 @@ static BOOL isFluidGestureTriggered = NO;
     CGPoint normalizedPoint = getNormalizedPoint(rawPoint, orientation, portraitSize);
     CGPoint normalizedVelocity = getNormalizedVelocity(rawVelocity, orientation);
     
-    BOOL isInApp = (topApplicationIdentifier() != nil);
+    BOOL isInApp = isAppInForeground();
     
     int result = isInApp
         ? handleSwipeUpGesture(normalizedPoint.x, AppBottomLeftGesture, AppBottomCenterGesture, AppBottomRightGesture, normalizedVelocity)
@@ -374,7 +407,7 @@ static BOOL isFluidGestureTriggered = NO;
     CGPoint normalizedPoint = getNormalizedPoint(rawPoint, orientation, portraitSize);
     CGPoint normalizedVelocity = getNormalizedVelocity(rawVelocity, orientation);
     
-    BOOL isInApp = (topApplicationIdentifier() != nil);
+    BOOL isInApp = isAppInForeground();
     
     int result = isInApp
         ? handleSwipeUpGesture(normalizedPoint.x, AppBottomLeftGesture, AppBottomCenterGesture, AppBottomRightGesture, normalizedVelocity)

@@ -16,6 +16,7 @@
 + (id)sharedApplication;
 - (void)takeScreenshot;
 - (id)_accessibilityFrontMostApplication;
+- (id)_accessibilityFrontmostItemContainer; // iOS 27
 - (int)_frontMostAppOrientation;
 - (void)_simulateLockButtonPress;
 @end
@@ -49,6 +50,7 @@
 
 @interface SBCoverSheetPresentationManager : NSObject
 + (SBCoverSheetPresentationManager *)sharedInstance;
++ (SBCoverSheetPresentationManager *)sharedInstanceForMainDisplay; // iOS 27
 - (void)setCoverSheetPresented:(BOOL)arg1 animated:(BOOL)arg2 withCompletion:(id)arg3;
 @end
 
