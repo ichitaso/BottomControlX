@@ -66,8 +66,14 @@ static inline BOOL isAppInForeground() {
     if ([sb respondsToSelector:@selector(_accessibilityFrontMostApplication)]) {
         return [sb _accessibilityFrontMostApplication] != nil;
     }
-    // iOS 27: nil on the Home Screen, non-nil when an app is frontmost
-    return [sb _accessibilityFrontmostItemContainer] != nil;
+    // iOS 27: ask the switcher layout state (1 = Home Screen, 2 = App Switcher, 3 = app).
+    // Don't use _accessibility* methods: they only exist while the Accessibility bundle is loaded.
+    for (UIScene *scene in sb.connectedScenes) {
+        if ([scene respondsToSelector:@selector(switcherController)]) {
+            return [[[(SBWindowScene *)scene switcherController] layoutState] unlockedEnvironmentMode] == 3;
+        }
+    }
+    return NO;
 }
 
 static id gControl = nil;

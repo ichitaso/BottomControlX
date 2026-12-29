@@ -16,9 +16,21 @@
 + (id)sharedApplication;
 - (void)takeScreenshot;
 - (id)_accessibilityFrontMostApplication;
-- (id)_accessibilityFrontmostItemContainer; // iOS 27
 - (int)_frontMostAppOrientation;
 - (void)_simulateLockButtonPress;
+@end
+
+// iOS 27
+@interface SBMainDisplayLayoutState : NSObject
+- (NSInteger)unlockedEnvironmentMode;
+@end
+
+@interface SBSwitcherController : NSObject
+- (SBMainDisplayLayoutState *)layoutState;
+@end
+
+@interface SBWindowScene : UIWindowScene
+- (SBSwitcherController *)switcherController;
 @end
 
 @interface SBGrabberTongue : NSObject {
