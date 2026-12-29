@@ -20,6 +20,19 @@
 - (void)_simulateLockButtonPress;
 @end
 
+// iOS 27
+@interface SBMainDisplayLayoutState : NSObject
+- (NSInteger)unlockedEnvironmentMode;
+@end
+
+@interface SBSwitcherController : NSObject
+- (SBMainDisplayLayoutState *)layoutState;
+@end
+
+@interface SBWindowScene : UIWindowScene
+- (SBSwitcherController *)switcherController;
+@end
+
 @interface SBGrabberTongue : NSObject {
     UIPanGestureRecognizer *_edgePullGestureRecognizer;
     UIView *_tongueContainer;
@@ -49,6 +62,7 @@
 
 @interface SBCoverSheetPresentationManager : NSObject
 + (SBCoverSheetPresentationManager *)sharedInstance;
++ (SBCoverSheetPresentationManager *)sharedInstanceForMainDisplay; // iOS 27
 - (void)setCoverSheetPresented:(BOOL)arg1 animated:(BOOL)arg2 withCompletion:(id)arg3;
 @end
 
